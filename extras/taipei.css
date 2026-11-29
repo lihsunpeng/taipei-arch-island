@@ -1,0 +1,9 @@
+/* 台北島：設計按鈕位置（避開左上導覽/夜晚、右上音樂、右側功能列、底部島列） */
+#xdock{z-index:45;left:auto;right:calc(12px + var(--xsar));bottom:auto;top:calc(62px + var(--xsat))}
+@media (max-width:760px){
+  /* 手機：放在「夜晚」右邊同一列，展開往下，不壓右側功能列（🏠首頁） */
+  #xdock{left:calc(196px + var(--xsal));right:auto;top:calc(56px + var(--xsat));align-items:flex-start}
+  #xdock .xtoggle{min-height:44px}
+  #xdock .xitems{align-items:flex-start}
+}
+#xtry{bottom:auto;top:calc(118px + var(--xsat))}
