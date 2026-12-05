@@ -13,7 +13,7 @@ window.XCFG = {
   "introEn": "Li-Hsun in everyday Taiwanese outfits walks 12 buildings: stop 1 s → open 3 s → next. Each hat echoes the building.",
   "how": [
    "像本人：灰白相間捲髮、無框圓眼鏡、笑眼笑口；體型用「中等身材」；與石板路同一個角色，跨專案一致。",
-   "風格：台北島 v44 定版日系 Q 版粉暖色票、卡通三階光影。",
+   "風格：台北島 v44 定版日系 Q 版本週色票、卡通三階光影。",
    "台灣日常可愛穿搭，顏色跟著島：時光島＝淺藍花襯衫（像立勛常穿的葉子花襯衫）＋卡其褲；美食島＝粉紅 T 恤＋牛仔短褲；現代建築島＝鵝黃 Polo 衫＋卡其褲；當代建築島＝杏橘 T 恤＋深藍褲；鞋子都是藍白拖。",
    "帽子呼應建築：12 頂，換帽時「啵」一下彈出；龍山寺只取燕尾脊屋頂外形，不放宗教符號。",
    "作品畫面：用本站 3D 模型的畫面截圖（v51 配色），不另找照片。"
@@ -34,7 +34,7 @@ window.XCFG = {
    },
    "dining": {
     "zh": "美食島：粉紅 T 恤＋牛仔短褲＋藍白拖",
-    "shirt": "#FBC3D8",
+    "shirt": "#8FC878",
     "pants": "#6E8FB8",
     "shoes": "#3D7FC8"
    },
@@ -181,7 +181,7 @@ window.XCFG = {
   "bg": "motion/bg.webp",
   "alt": "台北島總覽：四座島不動，淡水河上的清代船隻輕輕搖晃，水面閃光、花瓣飄落",
   "subtitleEn": "Cinemagraph from our own 3D render",
-  "intro": "學 Threads 範例的「靜態插畫局部會動」：用本站 v51 配色的 3D 總覽畫面，四座島與橋完全不動，只讓淡水河上的 6 艘船各自輕輕上下搖晃（切層後原位置用 LaMa 補成海面），再加上水面閃光和櫻花粉花瓣。上方畫面 61.8%、下方文字帶 38.2%。",
+  "intro": "學 Threads 範例的「靜態插畫局部會動」：用本站 v51 配色的 3D 總覽畫面，四座島與橋完全不動，只讓淡水河上的 6 艘船各自輕輕上下搖晃（切層後原位置用 LaMa 補成海面），再加上水面閃光和草綠花瓣。上方畫面 61.8%、下方文字帶 38.2%。",
   "introEn": "Islands stay still; only the six boats bob, water glints and petals drift. Image 61.8% / text band 38.2%.",
   "layers": [
    {
@@ -315,24 +315,24 @@ window.XCFG = {
  "color": {
   "ink": "#4A4060",
   "bg": "#FFF9EE",
-  "intro": "台北島的色彩計劃 = v44 定版日系 Q 版粉暖色票（介面與島民服裝）＋ v51 依 Threads 範例重修的 3D 場景色：樹木改成「前葉暖綠＋芥末金、後葉深青綠」兩色葉片（學 Threads 前亮後深的葉子），小花用櫻花粉點綴；草地、街道（環道／階梯／廣場鋪面）、房屋基地降彩度變柔和，讓建築本體跳出來。",
+  "intro": "台北島的色彩計劃 = v44 定版日系 Q 版本週色票（介面與島民服裝）＋ v51 依 Threads 範例重修的 3D 場景色：樹木改成「前葉暖綠＋芥末金、後葉深青綠」兩色葉片（學 Threads 前亮後深的葉子），小花用草綠點綴；草地、街道（環道／階梯／廣場鋪面）、房屋基地降彩度變柔和，讓建築本體跳出來。",
   "core": [
    {
-    "hex": "#F894BB",
-    "zh": "櫻花粉",
-    "en": "Sakura Pink",
+    "hex": "#8FC878",
+    "zh": "草綠",
+    "en": "Fresh Green",
     "role": "主色：美食島、花"
    },
    {
-    "hex": "#ED6578",
-    "zh": "珊瑚粉",
-    "en": "Coral",
+    "hex": "#2F7D3A",
+    "zh": "深草綠",
+    "en": "Deep Green",
     "role": "主色：按鈕"
    },
    {
-    "hex": "#EA3C3C",
-    "zh": "莓果紅",
-    "en": "Berry Red",
+    "hex": "#1B5E2E",
+    "zh": "森林綠",
+    "en": "Forest Green",
     "role": "強調"
    },
    {
@@ -361,8 +361,8 @@ window.XCFG = {
     "pct": 60
    },
    {
-    "hex": "#F894BB",
-    "label": "粉色 Pinks",
+    "hex": "#8FC878",
+    "label": "主色 Greens",
     "pct": 30
    },
    {
@@ -392,8 +392,8 @@ window.XCFG = {
       "zh": "芥末金葉"
      },
      {
-      "hex": "#F894BB",
-      "zh": "櫻花粉小花"
+      "hex": "#8FC878",
+      "zh": "草綠小花"
      }
     ]
    },
@@ -428,7 +428,7 @@ window.XCFG = {
       "zh": "時光島"
      },
      {
-      "hex": "#FBD0DF",
+      "hex": "#8FC878",
       "zh": "美食島"
      },
      {
@@ -484,7 +484,7 @@ window.XCFG = {
     "how": "「相鄰不同色」：四島街道輪替四個高彩色，過橋就換色，像布拉諾的房子一樣有節奏。",
     "palette": {
      "p1": "#3F88C5",
-     "p2": "#F2A1B4",
+     "p2": "#8FC878",
      "p3": "#F3C13A",
      "p4": "#E4572E"
     }
@@ -566,7 +566,7 @@ window.XCFG = {
    {
     "zh": "建築",
     "en": "Buildings",
-    "color": "#F894BB",
+    "color": "#8FC878",
     "cap": "國父紀念館",
     "img": "extras/mm/b_sunyatsen_t.webp",
     "full": "extras/mm/b_sunyatsen.webp",
@@ -675,7 +675,7 @@ window.XCFG = {
    {
     "zh": "人物",
     "en": "People",
-    "color": "#ED6578",
+    "color": "#2F7D3A",
     "cap": "324 位島民",
     "img": "extras/mm/people_t.webp",
     "full": "extras/mm/people.webp",
@@ -715,16 +715,16 @@ window.XCFG = {
    {
     "zh": "設計技術",
     "en": "Design & Tech",
-    "color": "#EA3C3C",
+    "color": "#1B5E2E",
     "cap": "v44 定版近景",
     "img": "extras/mm/closeup_t.webp",
     "full": "extras/mm/closeup.webp",
     "kids": [
      {
-      "t": "Q 版粉暖色票",
+      "t": "Q 版本週色票",
       "img": "extras/mm/closeup_t.webp",
       "full": "extras/mm/closeup.webp",
-      "cap": "v44 定版日系 Q 版粉暖色票"
+      "cap": "v44 定版日系 Q 版本週色票"
      },
      {
       "t": "雙色樹 v51",
@@ -797,7 +797,7 @@ window.XCFG.sopMotion=[
 ];
 window.XCFG.sopColor=[
  "每個專案都要有「色彩計劃 Color Plan」按鈕，內容包含：定版主色票（色號＋用途）、60-30-10 比例、文字對比檢查。",
- "介面維持平台定版日系 Q 版粉暖色票 #F894BB、#ED6578、#EA3C3C、#F6925A；地方色或主題色只占約一成。",
+ "介面維持平台定版日系 Q 版本週色票 #8FC878、#2F7D3A、#1B5E2E、#F6925A；地方色或主題色只占約一成。",
  "附五個成功的國外色彩計劃（附來源），每個都要寫出「套用到本專案」怎麼做，並可一鍵試套用、一鍵還原。",
  "取色先從專案自己的照片或素材取樣（朗克洛色彩地理學），不憑空挑色。"
 ];
