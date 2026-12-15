@@ -51,7 +51,7 @@
  function applyRemodel(name){
   if(remodelApi){remodelApi.setRemodelStyle(name);return;}
   if(name==='japanese'||remodelLoading)return;remodelLoading=true;
-  import('./remodel.js?v=1').then(function(m){remodelApi=m;remodelApi.setRemodelStyle(cur);})
+  import('./remodel.js?v=2').then(function(m){remodelApi=m;remodelApi.setRemodelStyle(cur);})
    .catch(function(e){remodelLoading=false;console.warn('remodel load failed',e);});}
  function setStyle(name){cur=name;document.body.dataset.style=name;applyRemodel(name);
   STYLES.forEach(function(s){btns[s[0]].setAttribute('aria-pressed',s[0]===name?'true':'false');});
