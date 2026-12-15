@@ -1,0 +1,57 @@
+/* 四種風格表皮 Four style skins — 只換表皮，架構內容不變，本體清晰不模糊
+   1 積木 Block / 2 玩具 Toy / 3 可愛 Cute / 4 日式 Japanese（原版） */
+#styleTop{display:flex;position:fixed;top:0;left:0;right:0;z-index:58;align-items:center;gap:10px;
+ padding:calc(7px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 7px calc(12px + env(safe-area-inset-left));
+ background:#FFF9EE;color:#3A3352;border-bottom:2px solid #E8D6B0;
+ font:700 14px -apple-system,"Noto Sans TC","PingFang TC",sans-serif}
+#styleTop .ttl{white-space:nowrap}
+#styleTop .ttl .en{font-size:12px;color:#8A7B5C;letter-spacing:.08em}
+#styleBtns{display:flex;gap:6px;margin-left:auto}
+#styleMusic{min-height:38px;padding:6px 12px;border-radius:999px;border:2px solid #3A3352;background:#fff;color:#3A3352;font:700 13px -apple-system,"Noto Sans TC",sans-serif;cursor:pointer;white-space:nowrap}
+#styleMusic .en{font-size:12px;opacity:.75}
+#styleMusic[aria-pressed="true"]{background:#3DA764;color:#fff;border-color:#3DA764}
+#styleBtns button{min-height:38px;padding:6px 12px;border-radius:999px;border:2px solid #3A3352;
+ background:#fff;color:#3A3352;font:700 13px -apple-system,"Noto Sans TC",sans-serif;cursor:pointer;white-space:nowrap}
+#styleBtns button .en{font-size:12px;font-weight:600;opacity:.75}
+#styleBtns button[aria-pressed="true"]{background:#3164A8;color:#fff;border-color:#3164A8}
+#styleBtns button:active{transform:translateY(1px)}
+/* 內容下移避開風格列 */
+body.styled #root{transform:translateY(54px);height:calc(100% - 54px)}
+body.styled #xdock{top:calc(172px + var(--xsat,0px))}
+/* 淡格線（比像素版更淡） */
+#styleGrid{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.05;display:none;background:
+ repeating-linear-gradient(30deg,transparent 0 52px,#0e2a3a 52px 53.5px),
+ repeating-linear-gradient(-30deg,transparent 0 52px,#0e2a3a 52px 53.5px)}
+body[data-style="block"] #styleGrid,body[data-style="toy"] #styleGrid,body[data-style="cute"] #styleGrid{display:block}
+/* 畫布表皮濾鏡（清晰，不縮解析度） */
+body[data-style="block"] #root canvas{filter:saturate(1.38) contrast(1.13)}
+body[data-style="toy"] #root canvas{filter:saturate(1.26) brightness(1.06) contrast(1.03)}
+body[data-style="cute"] #root canvas{filter:saturate(1.32) brightness(1.1) hue-rotate(-4deg)}
+/* 積木：凸點底板感＋方角硬陰影 UI */
+#styleFx{position:fixed;inset:0;z-index:6;pointer-events:none;display:none}
+body[data-style="block"] #styleFx{display:block;opacity:.10;background-image:radial-gradient(circle at 50% 42%,#fff 0 7px,rgba(0,0,0,.35) 8px,transparent 10px);background-size:52px 52px}
+body[data-style="block"] #styleTop{background:#F6C46E;border-bottom:4px solid #3164A8}
+body[data-style="block"] #styleBtns button{border-radius:6px;box-shadow:3px 3px 0 rgba(14,22,32,.5)}
+body[data-style="block"] #root button,body[data-style="block"] #root select{border-radius:6px!important;box-shadow:3px 3px 0 rgba(14,22,32,.45)!important}
+/* 玩具：柔光暈＋圓潤塑膠 UI */
+body[data-style="toy"] #styleFx{display:block;background:radial-gradient(ellipse at 50% 38%,transparent 55%,rgba(49,100,168,.14) 100%)}
+body[data-style="toy"] #styleTop{background:linear-gradient(#EAF6FF,#FFF9EE);border-bottom:3px solid #7FD8E8}
+body[data-style="toy"] #styleBtns button{border-radius:18px;background:linear-gradient(#fff,#EAF6FF);box-shadow:0 3px 0 rgba(49,100,168,.35)}
+body[data-style="toy"] #styleBtns button[aria-pressed="true"]{background:linear-gradient(#5B9BD5,#3164A8);color:#fff}
+body[data-style="toy"] #root button{border-radius:18px!important;box-shadow:0 3px 0 rgba(49,100,168,.3)!important}
+/* 可愛：星點＋大圓角粗邊 UI（天空藍/奶油黃，不用粉紅） */
+body[data-style="cute"] #styleFx{display:block;opacity:.35;background-image:radial-gradient(circle,#fff 0 2px,transparent 3px),radial-gradient(circle,#FBE09A 0 2.5px,transparent 3.5px);background-size:120px 120px,170px 170px;background-position:20px 30px,80px 90px}
+body[data-style="cute"] #styleTop{background:#FFF6DE;border-bottom:3px dashed #E8A04A}
+body[data-style="cute"] #styleBtns button{border-radius:22px;border-width:2.5px}
+body[data-style="cute"] #styleBtns button[aria-pressed="true"]{background:#E8A04A;border-color:#E8A04A;color:#fff}
+body[data-style="cute"] #root button{border-radius:22px!important}
+/* 日式原版：無濾鏡無格線，UI 原樣 */
+@media(max-width:760px){
+ #styleTop{flex-wrap:wrap;row-gap:6px;padding-left:10px;padding-right:10px}
+ #styleTop .ttl{font-size:13px}#styleTop .ttl .en{display:none}
+ #styleBtns{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(4,1fr);order:3}
+ #styleMusic{margin-left:auto;padding:6px 10px}
+ #styleBtns button{padding:6px 2px;font-size:12.5px;min-height:38px}
+ body.styled #root{transform:translateY(112px);height:calc(100% - 112px)}
+ body.styled #xdock{top:calc(230px + var(--xsat,0px))}}
+@media(max-width:1100px) and (min-width:761px){#styleTop .ttl .en{display:none}#styleBtns button{padding:6px 9px}#styleMusic{padding:6px 9px}}
