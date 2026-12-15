@@ -55,3 +55,6 @@ body[data-style="cute"] #root button{border-radius:22px!important}
  body.styled #root{transform:translateY(112px);height:calc(100% - 112px)}
  body.styled #xdock{top:calc(230px + var(--xsat,0px))}}
 @media(max-width:1100px) and (min-width:761px){#styleTop .ttl .en{display:none}#styleBtns button{padding:6px 9px}#styleMusic{padding:6px 9px}}
+
+/* 真建模場景時隱藏原 dock，避免遮作品 */
+body[data-style="block"] #xdock,body[data-style="toy"] #xdock,body[data-style="cute"] #xdock{display:none!important}

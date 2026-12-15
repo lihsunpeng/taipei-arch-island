@@ -1,5 +1,5 @@
 (function(){
- /* 四種風格隨時切換＋音樂配合：積木/玩具/可愛/日式原版。只換表皮，架構內容不變 */
+ /* 四種風格隨時切換＋音樂配合：積木/玩具/可愛=真建模四島60棟本體重塑（remodel.js），日式=原版 */
  var STYLES=[['block','積木','Block'],['toy','玩具','Toy'],['cute','可愛','Cute'],['japanese','日式','Japanese']];
  var grid=document.createElement('div');grid.id='styleGrid';document.body.appendChild(grid);
  var fx=document.createElement('div');fx.id='styleFx';document.body.appendChild(fx);
@@ -47,11 +47,18 @@
  setInterval(function(){var m=origMusic();
   if(m&&!m.paused&&cur!=='japanese'&&!musicOn){musicOn=true;musicBtn.setAttribute('aria-pressed','true');applyMusic();}},800);
 
- function setStyle(name){cur=name;document.body.dataset.style=name;
+ var remodelApi=null,remodelLoading=false;
+ function applyRemodel(name){
+  if(remodelApi){remodelApi.setRemodelStyle(name);return;}
+  if(name==='japanese'||remodelLoading)return;remodelLoading=true;
+  import('./remodel.js?v=1').then(function(m){remodelApi=m;remodelApi.setRemodelStyle(cur);})
+   .catch(function(e){remodelLoading=false;console.warn('remodel load failed',e);});}
+ function setStyle(name){cur=name;document.body.dataset.style=name;applyRemodel(name);
   STYLES.forEach(function(s){btns[s[0]].setAttribute('aria-pressed',s[0]===name?'true':'false');});
   try{localStorage.setItem('taipei-style',name);}catch(e){}
   if(musicOn)applyMusic();}
  var saved='japanese';try{saved=localStorage.getItem('taipei-style')||'japanese';}catch(e){}
+ var q=new URLSearchParams(location.search).get('style');if(q&&btns[q])saved=q;
  if(!btns[saved])saved='japanese';
  setStyle(saved);
 })();
