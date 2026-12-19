@@ -7,3 +7,9 @@
   #xdock .xitems{align-items:flex-start}
 }
 #xtry{bottom:auto;top:calc(118px + var(--xsat))}
+
+@media (max-width:760px){
+  /* v65: intro footer reserves a bottom strip: date badge left, Design button right, neither covers intro text or the start button */
+  [data-intro-footer]{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))!important}
+  body:has([data-intro-scroll]) #xdock{top:auto!important;left:auto!important;right:calc(8px + var(--xsar))!important;bottom:calc(10px + var(--xsab))!important;align-items:flex-end;z-index:46}
+}
