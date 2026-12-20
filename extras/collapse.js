@@ -31,7 +31,7 @@
  document.head.appendChild(css);
 
  var bar=document.createElement('div');bar.id='uiBar';
- bar.innerHTML='<a href="https://lihsunpeng.github.io/lihsun-studio/?v=60">← 回主網頁<span class="en">Home</span></a>';
+ bar.innerHTML='<a href="https://lihsunpeng.github.io/lihsun-studio/?v=61">← 回主網頁<span class="en">Home</span></a>';
  var toggle=document.createElement('button');toggle.type='button';toggle.id='uiToggle';
  bar.appendChild(toggle);document.body.appendChild(bar);
 
