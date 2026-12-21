@@ -16,7 +16,7 @@
  'body:not(.ui-collapsed):not(.ui-intro):not(.ui-own-tribute) #uiTribute{display:block}',
  'body:not(.ui-collapsed) #xdock{top:calc(262px + env(safe-area-inset-top,0px))}',
  /* 收合態：所有按鈕群隱藏，只留工具列（小卡/面板/標籤不收） */
- 'body.ui-intro #styleTop,body.ui-intro #xdock,body.ui-intro #xtry{display:none!important}',
+ 'body.ui-intro #styleTop,body.ui-intro #xdock,body.ui-intro #xtry,body.ui-intro .first-launch-badge{display:none!important}', /* v71: 開場隱藏徽章不壓島嶼選單 */
  'body.ui-collapsed #root :has(canvas)>*:not(canvas):not(:has(canvas)):not(:has(a[href])):not([aria-label]){display:none!important}',
  'body.ui-collapsed #styleTop,body.ui-collapsed #xdock,body.ui-collapsed #xtry,body.ui-collapsed .first-launch-badge,body.ui-collapsed #top,body.ui-collapsed #dock,body.ui-collapsed #hint,body.ui-collapsed .ui-chrome{display:none!important}',
  /* 展開態：按鈕群往下展開，避開工具列與致敬框，不遮作品 */
@@ -31,7 +31,7 @@
  document.head.appendChild(css);
 
  var bar=document.createElement('div');bar.id='uiBar';
- bar.innerHTML='<a href="https://lihsunpeng.github.io/lihsun-studio/?v=61">← 回主網頁<span class="en">Home</span></a>';
+ bar.innerHTML='<a href="https://lihsunpeng.github.io/lihsun-studio/?v=62">← 回主網頁<span class="en">Home</span></a>';
  var toggle=document.createElement('button');toggle.type='button';toggle.id='uiToggle';
  bar.appendChild(toggle);document.body.appendChild(bar);
 
