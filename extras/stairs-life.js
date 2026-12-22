@@ -1,17 +1,25 @@
-/* 岸邊階梯生活場景 v73（2026-12-22 立勛指示）：
-   四子島每個岸邊階梯新增 14 人：沿階梯走上走下 6（真移動、上下台階高度變化、
-   左右兩道換邊、到端點轉身）、坐在階梯邊面向水面看風景 4（輕晃）、
-   兩兩面對面交談 4（揮手/點頭手勢輪替＋雲朵對話框輪替在地語句）。
-   沿用原 Coding：小人直接加入 window.__agents，由原繪製程式畫（四風格參數自動跟隨）、
+/* 岸邊階梯生活場景 v75（2026-12-22 立勛實機抓正面階梯全空後修正）：
+   根因：app.js 原本只在 ?debug 時才暴露 window.__agents，本模組等不到就永遠不啟動，
+   一般模式階梯小人 0 人。v75 已改 app.js 一律暴露 __agents，本模組照常加入。
+   四子島每島 14 人，集中在朝初始鏡頭（yaw 0.4，正面弧中心約 67°）的正面岸邊四層階梯：
+   沿階梯走上走下 6（真移動、從島頂層下到水邊再走回、左右兩道換邊、端點轉身）、
+   坐在階梯邊面向水面休息 4（輕晃）、兩兩面對面交談 4（揮手/點頭輪替＋雲朵對話框）。
+   小人放大為原 2 倍（scale .70）＋亮色服裝與帽子，手機總覽一眼看得到；
+   現代/當代島正面有南向橋頭，改集中在橋頭旁的正面右弧（約 38°），不站上橋面。
+   沿用原 Coding：小人加入 window.__agents 由原繪製程式畫（四風格自動跟隨）、
    原更新迴圈走動（walker 沿 path ping-pong、端點轉身）、坐者用原 ledge 坐姿、
-   對話框用原旗幟雲朵標籤系統（app.js 標籤迴圈支援 agent.chat）。
-   階梯幾何與原程式一致：三層 tier 高度 h*[.7,.45,.2]、外擴 [.3,.6,.9]、14 邊形修正；
-   角度避開橋頭與既有岸邊活動角（同原 To() 缺口計算），不攔截建築點擊。 */
+   對話框用原旗幟雲朵標籤系統（agent.chat）。不攔截建築點擊、不遮建築卡。 */
 (function () {
   'use strict';
   if (window.__stairsLife) return;
   var XT = [.3, .6, .9], JT = [.7, .45, .2];
-  var NEIGH = { history: ['dining', 'modern'], dining: ['history', 'contemporary'], modern: ['history', 'contemporary'], contemporary: ['dining', 'modern'] };
+  /* 正面弧中心/半寬（弧度）：時光/美食朝初始鏡頭 67°；現代/當代避南向橋頭取 38° */
+  var FRONT = {
+    history: { c: 1.17, half: .68 },
+    dining: { c: 1.17, half: .68 },
+    modern: { c: .66, half: .34 },
+    contemporary: { c: .66, half: .34 }
+  };
   var PHRASES = {
     history: [['龍山寺前好熱鬧', '北門又露臉了', '老街慢慢逛', '紅樓市集開了'], ['剝皮寮的紅磚真美', '來去華山看展', '保安宮好莊嚴', '霞海城隍保平安']],
     dining: [['珍奶半糖少冰', '夜市先吃哪一攤？', '滷肉飯加蛋！', '小籠包十八摺'], ['士林夜市人擠人', '永康街吃芒果冰', '寧夏夜市走起', '鼎泰豐要排隊囉']],
@@ -19,6 +27,14 @@
     contemporary: [['101 今天好清楚', '河邊風好舒服', '夕陽快來了', '北投圖書館好綠'], ['陶朱隱園像棵樹', '大巨蛋看球去', '表演藝術中心好酷', '淡水河邊吹吹風']]
   };
   var ROLES = ['citizen', 'elder', 'office', 'hiker', 'child', 'worker'];
+  /* 亮色服裝（上衣/褲子），總覽也看得見；不用粉紅 */
+  var OUTFITS = [
+    ['#E63B2E', '#1D4ED8'], ['#F59E0B', '#0F766E'], ['#0EA5A4', '#7C2D12'],
+    ['#2563EB', '#FACC15'], ['#16A34A', '#1E3A8A'], ['#F97316', '#164E63'],
+    ['#DC2626', '#FDE68A'], ['#0891B2', '#991B1B'], ['#FACC15', '#B91C1C'],
+    ['#0D9488', '#F59E0B']
+  ];
+  var HATS = ['草帽', '棒球帽'];
 
   function ve(ang) { var m = Math.PI * 2 / 14, u = (ang % m + m) % m; return Math.cos(Math.PI / 14) / Math.cos(u - Math.PI / 14); }
   function pt(isl, tier, ang, inset) {
@@ -27,38 +43,17 @@
             I.h * JT[tier] + .02,
             I.z + Math.sin(ang) * ((I.rz * .94 + XT[tier]) * t - inset)];
   }
-  /* 可用角度缺口：避橋頭 ±.55 與岸邊活動角 ±.2（同原 To()） */
-  function gaps(isl) {
-    var I = window.__taiIsl[isl], u = Math.PI * 2, y = [];
-    NEIGH[isl].forEach(function (n) {
-      var L = window.__taiIsl[n], w = Math.atan2(L.z - I.z, L.x - I.x);
-      y.push([w - .55, w + .55]);
-    });
-    [.22, .78, 1.22, 1.78].forEach(function (s) { var l = s * Math.PI; y.push([l - .2, l + .2]); });
-    var k = y.map(function (p) { var w = (p[0] % u + u) % u; return [w, w + (p[1] - p[0])]; })
-             .sort(function (a, b) { return a[0] - b[0]; }), c = [];
-    k.forEach(function (p) {
-      if (c.length && p[0] <= c[c.length - 1][1]) c[c.length - 1][1] = Math.max(c[c.length - 1][1], p[1]);
-      else c.push([p[0], p[1]]);
-    });
-    var t = [];
-    for (var i = 0; i < c.length; i++) {
-      var l = c[i][1], w = i + 1 < c.length ? c[i + 1][0] : c[0][0] + u;
-      if (w - l > .45) t.push([l, w]);
-    }
-    return t;
-  }
   function arc(path, isl, tier, a0, a1, inset) {
-    var n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / .14));
+    var n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / .1));
     for (var i = 0; i <= n; i++) path.push(pt(isl, tier, a0 + (a1 - a0) * i / n, inset));
     return a1;
   }
-  /* 上下台階：角度掃 .55/半徑、高度在兩層間漸變（同原 Ae() 階梯段） */
-  function trans(path, isl, fromTier, toTier, ang, inset, dirSign) {
-    var I = window.__taiIsl[isl], r = I.rx * .94 + XT[Math.max(fromTier, toTier)] - .24;
-    var sweep = dirSign * .55 / r, y0 = I.h * JT[fromTier] + .02, y1 = I.h * JT[toTier] + .02;
+  /* 下一層台階：角度小掃、高度在兩層間漸變 */
+  function trans(path, isl, fromTier, toTier, ang, dirSign) {
+    var I = window.__taiIsl[isl], r = I.rx * .94 + XT[Math.max(fromTier, toTier)] - .2;
+    var sweep = dirSign * .5 / r, y0 = I.h * JT[fromTier] + .02, y1 = I.h * JT[toTier] + .02;
     for (var i = 1; i <= 4; i++) {
-      var f = i / 4, p = pt(isl, toTier, ang + sweep * f, .24);
+      var f = i / 4, p = pt(isl, toTier, ang + sweep * f, .2);
       p[1] = y0 + (y1 - y0) * f; path.push(p);
     }
     return ang + sweep;
@@ -73,80 +68,83 @@
 
   function start() {
     var A = window.__agents, ISL = window.__taiIsl;
-    if (!A || !ISL) return false;
+    if (!A || !ISL || !A.length) return false;
     var donors = {};
     A.forEach(function (a) {
       if (a.look && a.look.home && (a.kind === 'walker' || a.kind === 'ambient')) {
         (donors[a.look.home] = donors[a.look.home] || []).push(a);
       }
     });
-    var seed = 7;
+    var seed = 7, outfitIdx = 0;
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
     var stats = {}, added = [];
 
     Object.keys(ISL).forEach(function (isl, ii) {
-      var gs = gaps(isl), pool = donors[isl] || A.filter(function (a) { return a.look; });
+      var F = FRONT[isl], pool = donors[isl] || A.filter(function (a) { return a.look; });
       var di = ii * 5;
       function make(kind, role, pose, path, extra) {
         var d = pool[di++ % pool.length];
+        var outfit = OUTFITS[outfitIdx++ % OUTFITS.length];
         var a = {
           kind: kind, role: role, pose: pose, path: path, t: 0,
-          speed: 0, stride: rnd() * 6, color: d.color, pants: d.pants,
+          speed: 0, stride: rnd() * 6, color: outfit[0], pants: outfit[1],
           skin: d.skin, hair: d.hair, glasses: !!d.glasses,
-          scale: .35 * (role === 'child' ? .72 : .92 + rnd() * .14),
+          /* v75 放大 2.2 倍：原 .35 → .77，總覽看得見 */
+          scale: .77 * (role === 'child' ? .72 : .92 + rnd() * .14),
           facing: 0, x: path[0][0], y: path[0][1], z: path[0][2],
           dir: 1, wait: 0, amp: kind === 'walker' ? 1 : 0,
           look: JSON.parse(JSON.stringify(d.look))
         };
         a.look.home = isl;
+        a.look.acc = HATS[outfitIdx % HATS.length];
+        a.look.accCol = outfit[0];
         Object.assign(a, extra || {});
         A.push(a); added.push(a);
         return a;
       }
-      /* 角度取點：在缺口內依比例取，避開既有坐者（缺口起點 +.12 處） */
-      function angAt(frac) {
-        var total = gs.reduce(function (s, g) { return s + (g[1] - g[0]); }, 0), want = frac * total;
-        for (var i = 0; i < gs.length; i++) {
-          var len = gs[i][1] - gs[i][0];
-          if (want <= len) return gs[i][0] + Math.max(.18, Math.min(len - .18, want));
-          want -= len;
-        }
-        return gs[0][0] + .3;
-      }
       var st = stats[isl] = { walk: 0, sit: 0, chat: 0 };
+      /* 正面弧取角：frac -1..1 對應中心±半寬 */
+      function frontAng(frac) { return F.c + frac * F.half; }
 
-      /* ---- 走上走下 6：兩道（inset .08/.22 左右換邊）、方向交錯 ---- */
+      /* ---- 走上走下 6：正面階梯島頂層 → 水邊，兩道換邊、方向交錯 ---- */
       var walkSpecs = [
-        { from: 0, to: 1, at: .06, span: .85, lane: .08, dir: 1 },
-        { from: 1, to: 2, at: .34, span: .8, lane: .22, dir: -1 },
-        { from: 2, to: 0, at: .58, span: .95, lane: .1, dir: 1 },
-        { from: 0, to: 2, at: .82, span: .12, lane: .2, dir: -1 },
-        { from: 1, to: 0, at: .2, span: .7, lane: .22, dir: 1 },
-        { from: 2, to: 1, at: .46, span: .75, lane: .08, dir: -1 }
+        { at: -.85, sweep: .5, lane: .1, dir: 1 },
+        { at: -.5, sweep: -.45, lane: .24, dir: -1 },
+        { at: -.15, sweep: .5, lane: .1, dir: 1 },
+        { at: .2, sweep: -.5, lane: .24, dir: -1 },
+        { at: .55, sweep: .45, lane: .1, dir: 1 },
+        { at: .88, sweep: -.5, lane: .24, dir: -1 }
       ];
       walkSpecs.forEach(function (w, wi) {
-        var a0 = angAt(w.at), path = [], ang = a0, tiers = [];
-        var step = w.to > w.from ? 1 : -1;
-        for (var t = w.from; ; t += step) { tiers.push(t); if (t === w.to) break; }
-        tiers.forEach(function (tier, ti) {
-          var seg = w.span / tiers.length;
-          ang = arc(path, isl, tier, ang, ang + seg * .72, w.lane);
-          if (ti < tiers.length - 1) ang = trans(path, isl, tier, tiers[ti + 1], ang, w.lane, 1);
-        });
+        var path = [], ang = frontAng(w.at), dirSign = w.sweep > 0 ? 1 : -1;
+        var seg = Math.abs(w.sweep) * F.half * 1.6;
+        ang = arc(path, isl, 0, ang, ang + dirSign * seg * .3, w.lane);
+        ang = trans(path, isl, 0, 1, ang, dirSign);
+        ang = arc(path, isl, 1, ang, ang + dirSign * seg * .3, w.lane);
+        ang = trans(path, isl, 1, 2, ang, dirSign);
+        ang = arc(path, isl, 2, ang, ang + dirSign * seg * .25, w.lane);
+        /* 最後走到水邊：外擴到淺水邊、高度降到近水面 */
+        var I = ISL[isl], yTop = I.h * JT[2] + .02;
+        for (var i = 1; i <= 3; i++) {
+          var f = i / 3, p = pt(isl, 2, ang + dirSign * .04 * f, .1 - .42 * f);
+          p[1] = yTop + (.05 - yTop) * f; path.push(p);
+        }
         path = dedupe(path);
         var a = make('walker', ROLES[(wi + ii) % ROLES.length], 'walk', path, {
-          speed: 2.1 + rnd() * .9, dir: w.dir, tier: true,
-          t: rnd() * Math.max(1, path.length - 1), wait: rnd() * 1.2,
+          speed: 1.5 + rnd() * .7, dir: w.dir, tier: true,
+          /* 起始位置沿整段散開，進島第一眼每層都有人 */
+          t: (wi / walkSpecs.length + rnd() * .1) * Math.max(1, path.length - 1),
+          wait: 0,
           stairsLife: { island: isl, pose: 'walk' }
         });
-        var p = path[Math.min(path.length - 1, Math.floor(a.t))];
-        a.x = p[0]; a.y = p[1]; a.z = p[2];
+        var p0 = path[Math.min(path.length - 1, Math.floor(a.t))];
+        a.x = p0[0]; a.y = p0[1]; a.z = p0[2];
         st.walk++;
       });
 
-      /* ---- 坐在階梯邊看風景 4：面向水面、原 ledge 坐姿輕晃 ---- */
-      [[0, .16], [1, .42], [2, .68], [1, .9]].forEach(function (s, si) {
-        var ang = angAt(s[1]), p = pt(isl, s[0], ang, .03);
+      /* ---- 坐在正面階梯邊休息 4：面向水面、原 ledge 坐姿輕晃 ---- */
+      [[1, -.72], [2, -.32], [1, .34], [2, .74]].forEach(function (s, si) {
+        var ang = frontAng(s[1]), p = pt(isl, s[0], ang, .02);
         make('ambient', ROLES[(si + 2 + ii) % ROLES.length], 'walk',
           [p, [p[0] + .001, p[1], p[2]]], {
             wait: 9999, facing: Math.atan2(Math.cos(ang), Math.sin(ang)),
@@ -156,15 +154,14 @@
         st.sit++;
       });
 
-      /* ---- 兩兩面對面交談 4（2 對）：站階梯上、手勢輪替、雲朵對話框 ---- */
-      [[1, .28, 0], [2, .76, 1]].forEach(function (c, ci) {
-        var tier = c[0], ang = angAt(c[1]), lines = PHRASES[isl][c[2]];
+      /* ---- 兩兩面對面交談 4（2 對）：站正面階梯、手勢輪替、雲朵對話框 ---- */
+      [[1, -.52, 0], [2, .56, 1]].forEach(function (c, ci) {
+        var tier = c[0], ang = frontAng(c[1]), lines = PHRASES[isl][c[2]];
         var I = ISL[isl], r = I.rx * .94 + XT[tier];
-        var dAng = .17 / r;
+        var dAng = .27 / r;
         [-1, 1].forEach(function (side, si) {
-          var aAng = ang + side * dAng, p = pt(isl, tier, aAng, .16);
-          /* 面向對方：path 方向＝切線朝向夥伴，ambient 更新以此定 facing 並輕晃 */
-          var q = pt(isl, tier, ang - side * dAng, .16);
+          var aAng = ang + side * dAng, p = pt(isl, tier, aAng, .18);
+          var q = pt(isl, tier, ang - side * dAng, .18);
           var dx = q[0] - p[0], dz = q[2] - p[2], dl = Math.hypot(dx, dz) || 1;
           var phase = ci * 2.7 + ii * 1.3;
           var a = make('ambient', ROLES[(ci * 2 + si + 1 + ii) % ROLES.length], si ? 'look' : 'wave',
@@ -178,7 +175,7 @@
             var cyc = (performance.now() / 1000 + phase) % 7.2;
             var turn = cyc < 3.6 ? 0 : 1, local = cyc % 3.6;
             if (turn !== si || local > 2.9) return '';
-            var idx = Math.floor((performance.now() / 7200 + phase) ) % lines.length;
+            var idx = Math.floor((performance.now() / 7200 + phase)) % lines.length;
             return lines[(idx + si * 2) % lines.length];
           };
           a.__chatSide = si; a.__chatPhase = phase;
@@ -198,7 +195,7 @@
     }, 450);
 
     window.__stairsLife = {
-      version: 73, total: added.length, perIsland: stats,
+      version: 75, total: added.length, perIsland: stats,
       agents: added
     };
     return true;

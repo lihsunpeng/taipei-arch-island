@@ -4,7 +4,7 @@
  var grid=document.createElement('div');grid.id='styleGrid';document.body.appendChild(grid);
  var fx=document.createElement('div');fx.id='styleFx';document.body.appendChild(fx);
  var top=document.createElement('div');top.id='styleTop';
- top.innerHTML='<a href="https://lihsunpeng.github.io/lihsun-studio/?v=63" style="background:#17304A;color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;text-decoration:none;font-size:13px;white-space:nowrap">← 回主網頁 <span style="font-size:13px">Home</span></a><span class="ttl">台北建築島 <span class="en">TAIPEI ARCHITECTURE ISLAND · 風格 Style</span></span>';
+ top.innerHTML='<a href="https://lihsunpeng.github.io/lihsun-studio/?v=65" style="background:#17304A;color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;text-decoration:none;font-size:13px;white-space:nowrap">← 回主網頁 <span style="font-size:13px">Home</span></a><span class="ttl">台北建築島 <span class="en">TAIPEI ARCHITECTURE ISLAND · 風格 Style</span></span>';
  var wrap=document.createElement('div');wrap.id='styleBtns';top.appendChild(wrap);
  var musicBtn=document.createElement('button');musicBtn.type='button';musicBtn.id='styleMusic';
  musicBtn.innerHTML='♪ 音樂 <span class="en">Music</span>';musicBtn.setAttribute('aria-pressed','false');

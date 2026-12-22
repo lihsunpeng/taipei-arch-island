@@ -1,4 +1,4 @@
-/* 台北建築島 1+3 真3D開場 v74（2026-12-22 立勛核准上傳）
+/* 台北建築島 1+3 真3D開場 v75（2026-12-22 立勛核准上傳）
    全螢幕 overlay：外太空地球→淡水河飛行（船/橋）→四島升起階梯小人→夜市燈火101→標題致敬。
    three.min.js lazy-load（開場才載）；開始旅程後 dispose renderer/場景、移除 overlay、停音樂，
    不影響島本體效能與點擊。四風格與島 styles.js 同步（localStorage taipei-style / ?style=）。
@@ -88,7 +88,7 @@ function dismissBeforeInit(){
 document.getElementById("tpOpenEnterNow").addEventListener("click",dismissBeforeInit);
 window.__tpOpening={closed:false,loading:true,close:dismissBeforeInit};
 var s=document.createElement("script");
-s.src="extras/three.min.js?v=74";
+s.src="extras/three.min.js?v=75";
 s.onload=function(){if(!dismissed&&document.getElementById("tpOpening"))initOpening();};
 s.onerror=function(){
  var ld=document.getElementById("tpOpenLoading");
