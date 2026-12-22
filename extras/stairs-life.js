@@ -1,18 +1,19 @@
-/* 岸邊階梯生活場景 v75（2026-12-22 立勛實機抓正面階梯全空後修正）：
-   根因：app.js 原本只在 ?debug 時才暴露 window.__agents，本模組等不到就永遠不啟動，
-   一般模式階梯小人 0 人。v75 已改 app.js 一律暴露 __agents，本模組照常加入。
-   四子島每島 14 人，集中在朝初始鏡頭（yaw 0.4，正面弧中心約 67°）的正面岸邊四層階梯：
-   沿階梯走上走下 6（真移動、從島頂層下到水邊再走回、左右兩道換邊、端點轉身）、
-   坐在階梯邊面向水面休息 4（輕晃）、兩兩面對面交談 4（揮手/點頭輪替＋雲朵對話框）。
-   小人放大為原 2 倍（scale .70）＋亮色服裝與帽子，手機總覽一眼看得到；
-   現代/當代島正面有南向橋頭，改集中在橋頭旁的正面右弧（約 38°），不站上橋面。
+/* 岸邊階梯生活場景 v76（2026-12-22 立勛實機抓正面階梯全空＋三島統一補令）：
+   每子島四層平台環島（①島頂草地邊 ②③④三層階梯平台，平台加寬 .3→.45），
+   每層都有人：漫步（真位移＋高度、連通上下慢慢走到水邊再走回、左右換邊、端點轉身）、
+   坐平台邊面向水面休息（輕晃）、兩兩面對面聊天（揮手/點頭輪替＋雲朵對話框）。
+   每島 24 人（漫步 8 起始分佈四層、坐 8 每層 2、聊 8 每層一對），集中朝初始鏡頭
+   （yaw 0.4，正面弧中心約 67°）的正面弧；現代/當代避南向橋頭取正面右弧約 38°。
+   比例照立勛補令：v75 放大 2.2 倍（scale .77）太巨大，v76 縮至 scale .33
+   （約放大版 0.39、不超過一般島民 .35，與建築協調）；帽子/坐墊隨人縮放，
+   對話框高度在 app.js 同步降低不遮人。亮色服裝，手機總覽仍看得到。
    沿用原 Coding：小人加入 window.__agents 由原繪製程式畫（四風格自動跟隨）、
-   原更新迴圈走動（walker 沿 path ping-pong、端點轉身）、坐者用原 ledge 坐姿、
-   對話框用原旗幟雲朵標籤系統（agent.chat）。不攔截建築點擊、不遮建築卡。 */
+   原更新迴圈走動、坐者用原 ledge 坐姿、對話框用原旗幟雲朵標籤（agent.chat）。
+   不攔截建築點擊、不遮建築卡。 */
 (function () {
   'use strict';
   if (window.__stairsLife) return;
-  var XT = [.3, .6, .9], JT = [.7, .45, .2];
+  var XT = [.45, .9, 1.35], JT = [.7, .45, .2]; /* v76 平台加寬：每層 .45 寬，站人漫步不擠 */
   /* 正面弧中心/半寬（弧度）：時光/美食朝初始鏡頭 67°；現代/當代避南向橋頭取 38° */
   var FRONT = {
     history: { c: 1.17, half: .68 },
@@ -28,11 +29,11 @@
   };
   var ROLES = ['citizen', 'elder', 'office', 'hiker', 'child', 'worker'];
   /* 亮色服裝（上衣/褲子），總覽也看得見；不用粉紅 */
-  var OUTFITS = [
-    ['#E63B2E', '#1D4ED8'], ['#F59E0B', '#0F766E'], ['#0EA5A4', '#7C2D12'],
-    ['#2563EB', '#FACC15'], ['#16A34A', '#1E3A8A'], ['#F97316', '#164E63'],
-    ['#DC2626', '#FDE68A'], ['#0891B2', '#991B1B'], ['#FACC15', '#B91C1C'],
-    ['#0D9488', '#F59E0B']
+  var OUTFITS = [ /* 與沙色平台/草地高對比，總覽看得到 */
+    ['#D92323', '#1D4ED8'], ['#F97316', '#123B7A'], ['#0B7A75', '#7C2D12'],
+    ['#1D4ED8', '#F8FAFC'], ['#15803D', '#1E3A8A'], ['#EA580C', '#164E63'],
+    ['#B91C1C', '#0F766E'], ['#0369A1', '#991B1B'], ['#6D28D9', '#F8FAFC'],
+    ['#0F766E', '#B91C1C']
   ];
   var HATS = ['草帽', '棒球帽'];
 
@@ -42,6 +43,34 @@
     return [I.x + Math.cos(ang) * ((I.rx * .94 + XT[tier]) * t - inset),
             I.h * JT[tier] + .02,
             I.z + Math.sin(ang) * ((I.rz * .94 + XT[tier]) * t - inset)];
+  }
+  /* 四層平台：layer 0=島頂草地邊（h+.12，草地緣內 .18），1/2/3=三層階梯平台 */
+  function lpt(isl, layer, ang, inset) {
+    if (layer === 0) {
+      var I = window.__taiIsl[isl], t = ve(ang);
+      return [I.x + Math.cos(ang) * (I.rx * .94 * t - .18 - inset), I.h + .12,
+              I.z + Math.sin(ang) * (I.rz * .94 * t - .18 - inset)];
+    }
+    return pt(isl, layer - 1, ang, inset);
+  }
+  function larc(path, isl, layer, a0, a1, inset) {
+    var n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / .08));
+    for (var i = 0; i <= n; i++) path.push(lpt(isl, layer, a0 + (a1 - a0) * i / n, inset));
+    return a1;
+  }
+  /* 下一層：角度小掃、半徑與高度在兩層間漸變（真走下台階） */
+  function ltrans(path, isl, fromLayer, toLayer, ang, dirSign, inset) {
+    var I = window.__taiIsl[isl], r = I.rx * .94 + 1;
+    var sweep = dirSign * .55 / r;
+    var p0 = lpt(isl, fromLayer, ang, inset);
+    for (var i = 1; i <= 4; i++) {
+      var f = i / 4, p = lpt(isl, toLayer, ang + sweep * f, inset);
+      p[0] = p0[0] + (p[0] - p0[0]) * f;
+      p[1] = p0[1] + (p[1] - p0[1]) * f;
+      p[2] = p0[2] + (p[2] - p0[2]) * f;
+      path.push(p);
+    }
+    return ang + sweep;
   }
   function arc(path, isl, tier, a0, a1, inset) {
     var n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / .1));
@@ -89,8 +118,8 @@
           kind: kind, role: role, pose: pose, path: path, t: 0,
           speed: 0, stride: rnd() * 6, color: outfit[0], pants: outfit[1],
           skin: d.skin, hair: d.hair, glasses: !!d.glasses,
-          /* v75 放大 2.2 倍：原 .35 → .77，總覽看得見 */
-          scale: .77 * (role === 'child' ? .72 : .92 + rnd() * .14),
+          /* v76 比例協調：scale .33，不超過一般島民 .35（v75 .77 太巨大已縮） */
+          scale: .33 * (role === 'child' ? .72 : .92 + rnd() * .14),
           facing: 0, x: path[0][0], y: path[0][1], z: path[0][2],
           dir: 1, wait: 0, amp: kind === 'walker' ? 1 : 0,
           look: JSON.parse(JSON.stringify(d.look))
@@ -106,71 +135,67 @@
       /* 正面弧取角：frac -1..1 對應中心±半寬 */
       function frontAng(frac) { return F.c + frac * F.half; }
 
-      /* ---- 走上走下 6：正面階梯島頂層 → 水邊，兩道換邊、方向交錯 ---- */
+      /* ---- 漫步 8：島頂邊 → 三層平台 → 水邊，連通上下慢慢走、兩道換邊 ----
+         起始位置沿整段散開，進島第一眼四層都有人在走 */
       var walkSpecs = [
-        { at: -.85, sweep: .5, lane: .1, dir: 1 },
-        { at: -.5, sweep: -.45, lane: .24, dir: -1 },
-        { at: -.15, sweep: .5, lane: .1, dir: 1 },
-        { at: .2, sweep: -.5, lane: .24, dir: -1 },
-        { at: .55, sweep: .45, lane: .1, dir: 1 },
-        { at: .88, sweep: -.5, lane: .24, dir: -1 }
+        { at: -.88, sweep: .5, lane: .08, dir: 1 }, { at: -.62, sweep: -.45, lane: .26, dir: -1 },
+        { at: -.36, sweep: .5, lane: .08, dir: 1 }, { at: -.12, sweep: -.5, lane: .26, dir: -1 },
+        { at: .12, sweep: .5, lane: .08, dir: 1 }, { at: .36, sweep: -.45, lane: .26, dir: -1 },
+        { at: .62, sweep: .45, lane: .08, dir: 1 }, { at: .88, sweep: -.5, lane: .26, dir: -1 }
       ];
       walkSpecs.forEach(function (w, wi) {
         var path = [], ang = frontAng(w.at), dirSign = w.sweep > 0 ? 1 : -1;
-        var seg = Math.abs(w.sweep) * F.half * 1.6;
-        ang = arc(path, isl, 0, ang, ang + dirSign * seg * .3, w.lane);
-        ang = trans(path, isl, 0, 1, ang, dirSign);
-        ang = arc(path, isl, 1, ang, ang + dirSign * seg * .3, w.lane);
-        ang = trans(path, isl, 1, 2, ang, dirSign);
-        ang = arc(path, isl, 2, ang, ang + dirSign * seg * .25, w.lane);
+        var seg = Math.abs(w.sweep) * F.half * 1.35;
+        for (var layer = 0; layer <= 3; layer++) {
+          ang = larc(path, isl, layer, ang, ang + dirSign * seg * .22, w.lane);
+          if (layer < 3) ang = ltrans(path, isl, layer, layer + 1, ang, dirSign, w.lane);
+        }
         /* 最後走到水邊：外擴到淺水邊、高度降到近水面 */
         var I = ISL[isl], yTop = I.h * JT[2] + .02;
         for (var i = 1; i <= 3; i++) {
-          var f = i / 3, p = pt(isl, 2, ang + dirSign * .04 * f, .1 - .42 * f);
+          var f = i / 3, p = pt(isl, 2, ang + dirSign * .04 * f, .1 - .5 * f);
           p[1] = yTop + (.05 - yTop) * f; path.push(p);
         }
         path = dedupe(path);
         var a = make('walker', ROLES[(wi + ii) % ROLES.length], 'walk', path, {
-          speed: 1.5 + rnd() * .7, dir: w.dir, tier: true,
-          /* 起始位置沿整段散開，進島第一眼每層都有人 */
-          t: (wi / walkSpecs.length + rnd() * .1) * Math.max(1, path.length - 1),
+          speed: 1.1 + rnd() * .5, dir: w.dir, tier: true,
+          t: (wi / walkSpecs.length + rnd() * .06) * Math.max(1, path.length - 1),
           wait: 0,
-          stairsLife: { island: isl, pose: 'walk' }
+          stairsLife: { island: isl, pose: 'walk', layer: wi % 4 }
         });
         var p0 = path[Math.min(path.length - 1, Math.floor(a.t))];
         a.x = p0[0]; a.y = p0[1]; a.z = p0[2];
         st.walk++;
       });
 
-      /* ---- 坐在正面階梯邊休息 4：面向水面、原 ledge 坐姿輕晃 ---- */
-      [[1, -.72], [2, -.32], [1, .34], [2, .74]].forEach(function (s, si) {
-        var ang = frontAng(s[1]), p = pt(isl, s[0], ang, .02);
+      /* ---- 坐休息 8：每層 2 人，坐平台邊面向水面、原 ledge 坐姿輕晃 ---- */
+      [[0, -.7], [0, .55], [1, -.45], [1, .8], [2, -.8], [2, .4], [3, -.55], [3, .7]].forEach(function (sp, si) {
+        var layer = sp[0], ang = frontAng(sp[1]), p = lpt(isl, layer, ang, layer === 0 ? -.1 : .05);
         make('ambient', ROLES[(si + 2 + ii) % ROLES.length], 'walk',
           [p, [p[0] + .001, p[1], p[2]]], {
             wait: 9999, facing: Math.atan2(Math.cos(ang), Math.sin(ang)),
             ledge: { hy: 0, ph: si * 2.1 + ii, solo: true, gest: 0 },
-            stairsLife: { island: isl, pose: 'sit' }
+            stairsLife: { island: isl, pose: 'sit', layer: layer }
           });
         st.sit++;
       });
 
-      /* ---- 兩兩面對面交談 4（2 對）：站正面階梯、手勢輪替、雲朵對話框 ---- */
-      [[1, -.52, 0], [2, .56, 1]].forEach(function (c, ci) {
-        var tier = c[0], ang = frontAng(c[1]), lines = PHRASES[isl][c[2]];
-        var I = ISL[isl], r = I.rx * .94 + XT[tier];
-        var dAng = .27 / r;
+      /* ---- 兩兩聊天 8：每層一對，站平台中間面對面、手勢輪替、雲朵對話框 ---- */
+      [[0, .05, 0], [1, -.15, 1], [2, .15, 0], [3, -.05, 1]].forEach(function (c, ci) {
+        var layer = c[0], ang = frontAng(c[1]), lines = PHRASES[isl][c[2]];
+        var I = ISL[isl], r = I.rx * .94 + (layer === 0 ? 0 : XT[layer - 1]);
+        var dAng = .16 / r;
         [-1, 1].forEach(function (side, si) {
-          var aAng = ang + side * dAng, p = pt(isl, tier, aAng, .18);
-          var q = pt(isl, tier, ang - side * dAng, .18);
+          var aAng = ang + side * dAng, p = lpt(isl, layer, aAng, layer === 0 ? .05 : .2);
+          var q = lpt(isl, layer, ang - side * dAng, layer === 0 ? .05 : .2);
           var dx = q[0] - p[0], dz = q[2] - p[2], dl = Math.hypot(dx, dz) || 1;
           var phase = ci * 2.7 + ii * 1.3;
           var a = make('ambient', ROLES[(ci * 2 + si + 1 + ii) % ROLES.length], si ? 'look' : 'wave',
             [p, [p[0] + dx / dl * .02, p[1], p[2] + dz / dl * .02]], {
               wait: 9999, chatSeed: 24 + ii * 4 + ci * 2 + si,
-              stairsLife: { island: isl, pose: 'chat' }
+              stairsLife: { island: isl, pose: 'chat', layer: layer }
             });
           a.facing = Math.atan2(dx, dz);
-          /* 輪流說話：每 3.6 秒換人，中間停頓 .7 秒；語句輪替在地話 */
           a.chat = function () {
             var cyc = (performance.now() / 1000 + phase) % 7.2;
             var turn = cyc < 3.6 ? 0 : 1, local = cyc % 3.6;
@@ -195,7 +220,7 @@
     }, 450);
 
     window.__stairsLife = {
-      version: 75, total: added.length, perIsland: stats,
+      version: 76, total: added.length, perIsland: stats,
       agents: added
     };
     return true;
