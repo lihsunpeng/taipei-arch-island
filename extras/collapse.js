@@ -17,7 +17,7 @@
  'body:not(.ui-collapsed) #xdock{top:calc(262px + env(safe-area-inset-top,0px))}',
  /* 收合態：所有按鈕群隱藏，只留工具列（小卡/面板/標籤不收） */
  'body.ui-intro #styleTop,body.ui-intro #xdock,body.ui-intro #xtry,body.ui-intro .first-launch-badge{display:none!important}', /* v71: 開場隱藏徽章不壓島嶼選單 */
- 'body.ui-collapsed #root :has(canvas)>*:not(canvas):not(:has(canvas)):not(:has(a[href])):not([aria-label]){display:none!important}',
+ 'body.ui-collapsed #root :has(canvas)>*:not(canvas):not(:has(canvas)):not(:has(a[href])):not([aria-label]):not(.ui-keep){display:none!important}', /* v72: 對話框旗幟/編號標籤(.ui-keep)不收合，修 v70 誤藏 */
  'body.ui-collapsed #styleTop,body.ui-collapsed #xdock,body.ui-collapsed #xtry,body.ui-collapsed .first-launch-badge,body.ui-collapsed #top,body.ui-collapsed #dock,body.ui-collapsed #hint,body.ui-collapsed .ui-chrome{display:none!important}',
  /* 展開態：按鈕群往下展開，避開工具列與致敬框，不遮作品 */
  '@keyframes uiSlideDown{from{transform:translateY(-14px)}to{transform:translateY(0)}}',
@@ -73,6 +73,11 @@
   var els=root.querySelectorAll('div');
   for(var i=0;i<els.length;i++){
    var el=els[i];
+   /* v72: 人物/船對話框旗幟與建築編號標籤是 pointer-events:none 的浮層，標記保留，收合不藏 */
+   if(!el.classList.contains('ui-keep')&&el.style&&el.style.pointerEvents==='none'&&el.style.position==='absolute'&&!el.querySelector('button')&&!el.querySelector('canvas')){
+    var lt=(el.textContent||'').trim();
+    if(lt.length>0&&lt.length<60)el.classList.add('ui-keep');
+   }
    if(el.classList.contains('ui-chrome'))continue;
    var cs=getComputedStyle(el);
    if(cs.position!=='absolute'&&cs.position!=='fixed')continue;
@@ -89,10 +94,11 @@
   }
  }
  tagChrome();
- setInterval(tagChrome,800);
+ setInterval(tagChrome,300);
  if(window.MutationObserver){
   var deb=null;
-  new MutationObserver(function(){clearTimeout(deb);deb=setTimeout(tagChrome,150);})
+  /* 節流而非防抖：標籤浮層持續重繪，防抖會永遠等不到，旗幟就一直被藏 */
+  new MutationObserver(function(){if(deb)return;deb=setTimeout(function(){deb=null;tagChrome();},60);})
    .observe(document.body,{childList:true,subtree:true});
  }
 })();
